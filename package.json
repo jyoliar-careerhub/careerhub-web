@@ -9,6 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint",
+    "test": "vitest run",
     "gen:api": "bash scripts/gen-api-types.sh",
     "gen:api:auth": "PIN_FILE=contracts/auth-service.pin OUT_FILE=src/lib/api/auth-ledger-schema.d.ts REGEN_CMD='npm run gen:api:auth' bash scripts/gen-api-types.sh",
     "e2e": "playwright test",
@@ -28,13 +29,19 @@
   "devDependencies": {
     "@playwright/test": "1.62.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
     "eslint-plugin-tailwindcss": "4.2.0",
+    "jsdom": "31.3.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "undici": "8.14.1",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }

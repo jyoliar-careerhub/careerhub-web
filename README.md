@@ -12,13 +12,18 @@ careerhub의 새 프론트엔드. 근거 결정은 ops-workflow의 ADR이 담는
 - Tailwind CSS 4 — 디자인 토큰은 `src/app/globals.css`의 `@theme`이 유일한 원천
 - Node 24 (Active LTS)
 
-## 검사 — 로컬 한 커맨드
+## 검사 — 로컬 두 커맨드
 
 ```bash
-npm run check   # typecheck(tsc --noEmit) + lint(eslint, warning도 실패)
+npm run check   # 정적 검사 — typecheck(tsc --noEmit) + lint(eslint, warning도 실패)
+npm test        # 테스트 — vitest를 한 번 돌리고 끝난다. 네트워크로 나가지 않는다
 ```
 
-이 커맨드가 CI 머지 게이트의 필수 체크가 된다(ops-workflow#10).
+G1(PR 머지 게이트 — `.github/workflows/g1-check.yml`)이 같은 두 커맨드를 `check` · `test` 잡으로
+따로 돌린다(ops-workflow#10 · #189). `check`는 테스트를 돌리지 않고, 테스트 파일도 `check`의 대상이다.
+G1의 나머지 한 잡 `spec-drift`는 아래 계약 타입의 것이다.
+
+테스트를 쓰는 규약은 `.claude/rules/tests.md`에 있다.
 
 ## REST 계약 타입 — 백엔드 스펙에서 생성한다 (ADR-0014 · ADR-0020)
 
@@ -334,4 +339,4 @@ NEXT_BASE_URL=http://localhost:3000 npm run e2e  # 새 앱 배선이 채워진 �
   화면은 명세를 통과하지 못한다. 후보를 어떻게 그리는지(드롭다운·리스트)는 배선의 것이다.
 
 **이 명세는 아직 PR 게이트(G1)가 아니다.** 결정적 데이터(시드·픽스처)가 없는 동안은 빨간불이
-앱 회귀인지 데이터 변동인지 구분되지 않아 차단 게이트가 될 수 없다. G1은 계속 빠른 검사(타입·린트·계약 드리프트)만 둔다.
+앱 회귀인지 데이터 변동인지 구분되지 않아 차단 게이트가 될 수 없다. G1은 계속 빠른 검사(타입·린트·네트워크 없는 테스트·계약 드리프트)만 둔다.
