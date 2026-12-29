@@ -1,4 +1,4 @@
-# G1 — PR 머지 게이트: 빠른 검사(타입·린트)만 둔다.
+# G1 — PR 머지 게이트: 빠른 검사(타입·린트·네트워크 없는 테스트·계약 드리프트)만 둔다.
 # 느린 검사(e2e 등)는 이 게이트의 범위가 아니다 (ops-workflow#10 Requirements).
 name: g1
 
@@ -16,6 +16,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+
+  # 네트워크 없이 도는 테스트 — 로컬이 부르는 것과 같은 명령이다 (ops-workflow#189).
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
 
   # 계약 드리프트 — 커밋된 생성물이 핀한 좌표와 일치하는가.
   # typecheck와 둘 다 필요하다: diff만으로는 "타입은 최신인데 앱이 안 맞음"을,
