@@ -24,6 +24,8 @@ test.each([
   { shape: "역슬래시와 슬래시", value: "/\\/evil.test/x" },
   { shape: "탭", value: "/\t/evil.test/x" },
   { shape: "줄바꿈", value: "/\n/evil.test/x" },
+  { shape: "캐리지 리턴", value: "/\r/evil.test/x" },
+  { shape: "탭과 역슬래시", value: "/\t\\evil.test/x" },
 ])("앱 밖을 가리키는 값은 받지 않는다[$shape]", ({ value }) => {
   // given — 요청이 들고 온 목적지 value
   // when
