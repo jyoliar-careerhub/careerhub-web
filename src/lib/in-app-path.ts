@@ -1,4 +1,3 @@
 export function isInAppPath(value: unknown): value is string {
-  void value;
-  throw new Error("not implemented: isInAppPath");
+  return typeof value === "string" && /^\/(?![\t\n\r]*[/\\])/.test(value);
 }
