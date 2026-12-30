@@ -1,4 +1,6 @@
+import { appOrigin } from "./config";
+
 export function isAllowedOrigin(request: Request): boolean {
-  void request;
-  throw new Error("not implemented: isAllowedOrigin");
+  const origin = request.headers.get("origin");
+  return origin === null || origin === appOrigin();
 }
