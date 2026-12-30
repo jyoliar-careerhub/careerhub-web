@@ -30,6 +30,8 @@ export {
 
 export { completeLogin, loginEntryUrl, openLogin, openLogout } from "./login";
 
+export { isAllowedOrigin } from "./request-origin";
+
 export { AuthorizationError } from "./oidc";
 export { RefreshRejectedError } from "./refresh";
 

@@ -41,6 +41,10 @@ function required(name: string): string {
   return value;
 }
 
+export function appOrigin(): string {
+  throw new Error("not implemented: appOrigin");
+}
+
 /** 콜백 라우트(`src/app/auth/callback/`)가 앱 안에서 사는 자리. */
 const DEFAULT_CALLBACK_PATH = "/auth/callback";
 
