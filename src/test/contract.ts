@@ -23,21 +23,17 @@ type MethodOf<PathItem> = {
 type ResponsesOf<Operation> = Operation extends { responses: infer R } ? R : never;
 
 /** 본문이 없다고 선언된 응답(`content?: never`)은 `undefined`다. */
-type BodyOf<Response> = Response extends { content: infer Content }
+type ResponseBodyOf<Response> = Response extends { content: infer Content }
   ? Content[keyof Content]
   : undefined;
 
-type ParametersOf<Operation> = Operation extends { parameters: infer P }
+/** 요청의 경로 변수와 쿼리. 계약이 요구하는 것이 있으면 `{}`로 비워 둘 수 없다. */
+type RequestParametersOf<Operation> = Operation extends { parameters: infer P }
   ? Pick<P, keyof P & ("path" | "query")>
   : never;
 
-/** 계약이 요구하는 파라미터가 있으면 생략할 수 없다. */
-type ParametersArg<Operation> =
-  Record<never, never> extends ParametersOf<Operation>
-    ? [parameters?: ParametersOf<Operation>]
-    : [parameters: ParametersOf<Operation>];
-
-interface RequestParameters {
+/** 위의 것을 런타임에 다루는 모양 — 제네릭 안에서는 구체 타입을 알 수 없다. */
+interface RequestParameterValues {
   path?: Record<string, string | number>;
   query?: Record<string, unknown>;
 }
@@ -57,25 +53,28 @@ function contractMock<Paths>(origin: string) {
   >(
     method: M,
     path: Path,
+    requestParameters: RequestParametersOf<Paths[Path][M]>,
     status: Status,
-    body: BodyOf<ResponsesOf<Paths[Path][M]>[Status]>,
-    ...[parameters]: ParametersArg<Paths[Path][M]>
+    responseBody: ResponseBodyOf<ResponsesOf<Paths[Path][M]>[Status]>,
   ): MockScope {
-    const { path: pathValues, query } = (parameters ?? {}) as RequestParameters;
+    const { path: pathValues, query } = requestParameters as RequestParameterValues;
     const interceptor = httpMock(origin).intercept({
       method: method.toUpperCase(),
       path: fillPath(path, pathValues),
       query,
     });
-    return body === undefined
+    return responseBody === undefined
       ? interceptor.reply(status, "", { headers: { "content-length": "0" } })
-      : interceptor.reply(status, JSON.stringify(body), {
+      : interceptor.reply(status, JSON.stringify(responseBody), {
           headers: { "content-type": "application/json" },
         });
   };
 }
 
-/** api-composer의 응답을 건다 — `mockComposer("get", "/companies", 200, { … }, { query: { keyword } })`. */
+/**
+ * api-composer의 응답을 건다. 인자는 요청(메서드 · 경로 · 파라미터) 다음에 응답(상태 코드 · 본문)이다 —
+ * `mockComposer("get", "/companies", { query: { keyword } }, 200, { … })`. 파라미터가 없으면 `{}`.
+ */
 export const mockComposer = contractMock<ComposerPaths>(COMPOSER_ORIGIN);
 
 /** auth-service(인가 원장)의 응답을 건다. */

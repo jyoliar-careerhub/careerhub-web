@@ -19,11 +19,11 @@ paths:
 
 대역은 둘이다. **둘 다 공통 설정(`src/test/setup.ts`)에서 한 번 세우고, 테스트마다 바꿔 끼우지 않는다** — 테스트가 하는 일은 세워진 대역에 값을 거는 것뿐이고, 테스트 사이의 정리도 공통 설정이 한다.
 
-- **HTTP — undici `MockAgent`.** 전역 `fetch`를 `vi.fn()`으로 바꾸지 않는다. 백엔드의 응답은 `src/test/contract.ts`의 `mockComposer` · `mockAuthLedger`로 건다 — 경로 · 메서드 · 상태 코드를 적으면 본문과 파라미터의 타입이 계약에서 따라온다.
+- **HTTP — undici `MockAgent`.** 전역 `fetch`를 `vi.fn()`으로 바꾸지 않는다. 백엔드의 응답은 `src/test/contract.ts`의 `mockComposer` · `mockAuthLedger`로 건다 — 경로 · 메서드 · 상태 코드를 적으면 파라미터와 응답 본문의 타입이 계약에서 따라온다. 인자는 요청 다음에 응답이고, 요청 파라미터가 없으면 `{}`를 적는다.
 
   ```ts
-  mockComposer("get", "/categories", 200, { categoriesBySite: [{ site: "jumpit" }] });
-  mockComposer("get", "/companies", 200, {}, { query: { keyword: "카카오" } });
+  mockComposer("get", "/categories", {}, 200, { categoriesBySite: [{ site: "jumpit" }] });
+  mockComposer("get", "/companies", { query: { keyword: "카카오" } }, 200, {});
   ```
 
   - 걸어 두지 않은 요청은 네트워크로 나가지 않고 실패한다. `fetch`를 거치지 않는 길(`node:http` · `XMLHttpRequest`)은 소켓에서 막힌다.
