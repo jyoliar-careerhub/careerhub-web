@@ -5,7 +5,8 @@ import { MockAgent, setGlobalDispatcher, type Interceptable } from "undici";
 /**
  * HTTP 대역 — 테스트가 프로세스 밖으로 나가지 않는다는 것을 구조로 만든다 (ops-workflow#189).
  *
- * 세우고 걷는 것은 `./setup.ts`가 한다. 테스트가 쓰는 것은 주소 둘과 `httpMock`뿐이다.
+ * 세우고 걷는 것은 `./setup.ts`가 한다. 계약에 있는 응답은 `./contract.ts`로 걸고,
+ * 계약 밖의 것만 `httpMock`으로 직접 건다.
  */
 
 /**
