@@ -41,6 +41,16 @@ function required(name: string): string {
   return value;
 }
 
+/**
+ * 앱의 공개 주소 — `APP_ORIGIN`. 끝 슬래시는 뗀다.
+ *
+ * `AUTH_APP_ORIGIN`은 같은 값의 옛 이름이다(deprecated) — `APP_ORIGIN`이 없을 때만 읽는다.
+ */
+export function appOrigin(): string {
+  const value = process.env.APP_ORIGIN || process.env.AUTH_APP_ORIGIN || required("APP_ORIGIN");
+  return value.replace(/\/+$/, "");
+}
+
 /** 콜백 라우트(`src/app/auth/callback/`)가 앱 안에서 사는 자리. */
 const DEFAULT_CALLBACK_PATH = "/auth/callback";
 
@@ -57,7 +67,7 @@ function callbackPath(): string {
   }
   if (!value.startsWith("/")) {
     throw new Error(
-      `AUTH_CALLBACK_PATH는 '/'로 시작하는 경로여야 한다 — origin은 AUTH_APP_ORIGIN이 말한다 (지금 ${value}).`,
+      `AUTH_CALLBACK_PATH는 '/'로 시작하는 경로여야 한다 — origin은 APP_ORIGIN이 말한다 (지금 ${value}).`,
     );
   }
   return value;
@@ -66,7 +76,7 @@ function callbackPath(): string {
 export function issuerConfig(): IssuerConfig {
   const issuer = required("ZITADEL_ISSUER").replace(/\/+$/, "");
   // 앱이 자기 공개 주소를 아는 것은 배포 설정이다 — redirect URI가 여기서 파생한다.
-  const appOrigin = required("AUTH_APP_ORIGIN").replace(/\/+$/, "");
+  const origin = appOrigin();
   const secret = process.env.ZITADEL_CLIENT_SECRET;
 
   return {
@@ -79,8 +89,8 @@ export function issuerConfig(): IssuerConfig {
     clientId: required("ZITADEL_CLIENT_ID"),
     clientSecret: secret === undefined || secret === "" ? null : secret,
     // Zitadel에 등록된 값과 **문자 그대로 같아야** 한다 — 교환 때도 같은 값을 다시 보낸다.
-    redirectUri: `${appOrigin}${callbackPath()}`,
-    postLogoutRedirectUri: `${appOrigin}/`,
+    redirectUri: `${origin}${callbackPath()}`,
+    postLogoutRedirectUri: `${origin}/`,
   };
 }
 
@@ -101,5 +111,5 @@ export function cookieSecret(): Uint8Array<ArrayBuffer> {
 
 /** 개발기(http://localhost)에서는 Secure 쿠키를 쓸 수 없다. */
 export function secureCookies(): boolean {
-  return required("AUTH_APP_ORIGIN").startsWith("https://");
+  return appOrigin().startsWith("https://");
 }
