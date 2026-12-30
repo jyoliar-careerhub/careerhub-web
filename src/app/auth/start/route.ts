@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { openLogin } from "@/lib/auth";
+import { isInAppPath } from "@/lib/in-app-path";
 
 /**
  * 로그인 왕복을 여는 자리 — **쿠키를 심을 수 있는 유일한 종류의 자리**다.
@@ -20,6 +21,5 @@ export async function GET(request: Request): Promise<never> {
 
   const returnTo = new URL(request.url).searchParams.get("return");
   // 오픈 리다이렉트를 만들지 않는다 — 앱 안의 경로만 받는다.
-  const safe = returnTo !== null && returnTo.startsWith("/") && !returnTo.startsWith("//");
-  redirect(safe ? returnTo : "/login");
+  redirect(isInAppPath(returnTo) ? returnTo : "/login");
 }
