@@ -7,6 +7,7 @@ import {
 } from "@/lib/api/agreements";
 import { getSessionClaims, refreshSession } from "@/lib/auth";
 import { isInAppPath } from "@/lib/in-app-path";
+import { isAllowedOrigin } from "@/lib/request-origin";
 
 /**
  * 동의 제출 — 기록하고, **세션을 갱신하고**, 원래 가려던 곳으로 보낸다 (ops-workflow#54).
@@ -20,10 +21,8 @@ import { isInAppPath } from "@/lib/in-app-path";
  * 위에서 상태를 바꾸는 요청이므로, `SameSite=Lax`에 앱 층의 확인을 겹친다.
  */
 export async function POST(request: Request): Promise<never> {
-  const expected = new URL(request.url).origin;
-  const origin = request.headers.get("origin");
-  if (origin !== null && origin !== expected) {
-    console.warn(`동의 제출 거부 — 다른 오리진에서 왔다: ${origin}`);
+  if (!isAllowedOrigin(request)) {
+    console.warn(`동의 제출 거부 — 다른 오리진에서 왔다: ${request.headers.get("origin")}`);
     redirect("/");
   }
 

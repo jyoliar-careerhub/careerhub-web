@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { openLogout } from "@/lib/auth";
+import { isAllowedOrigin } from "@/lib/request-origin";
 
 /**
  * 로그아웃 — 우리 세션을 지우고 발급자의 end_session으로 보낸다.
@@ -14,11 +15,8 @@ import { openLogout } from "@/lib/auth";
  * 아래 오리진 검사가 그것을 앱 층에서 한 번 더 확인한다.
  */
 export async function POST(request: Request): Promise<never> {
-  const expected = new URL(request.url).origin;
-  const origin = request.headers.get("origin");
-
-  if (origin !== null && origin !== expected) {
-    console.warn(`로그아웃 거부 — 다른 오리진에서 왔다: ${origin}`);
+  if (!isAllowedOrigin(request)) {
+    console.warn(`로그아웃 거부 — 다른 오리진에서 왔다: ${request.headers.get("origin")}`);
     redirect("/");
   }
 
