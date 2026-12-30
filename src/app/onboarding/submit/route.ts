@@ -6,6 +6,7 @@ import {
   type AgreementApply,
 } from "@/lib/api/agreements";
 import { getSessionClaims, refreshSession } from "@/lib/auth";
+import { isInAppPath } from "@/lib/in-app-path";
 
 /**
  * 동의 제출 — 기록하고, **세션을 갱신하고**, 원래 가려던 곳으로 보낸다 (ops-workflow#54).
@@ -28,10 +29,7 @@ export async function POST(request: Request): Promise<never> {
 
   const form = await request.formData();
   const nextValue = form.get("next");
-  const next =
-    typeof nextValue === "string" && nextValue.startsWith("/") && !nextValue.startsWith("//")
-      ? nextValue
-      : "/my";
+  const next = isInAppPath(nextValue) ? nextValue : "/my";
   const retry = `/onboarding?error=apply&next=${encodeURIComponent(next)}`;
 
   if ((await getSessionClaims()) === null) {

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { listAgreements } from "@/lib/api/agreements";
 import { getSessionClaims } from "@/lib/auth";
+import { isInAppPath } from "@/lib/in-app-path";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,20 +29,14 @@ import {
  * 집행은 여전히 검증자(api-composer의 403)의 것이다.
  */
 
-/** 앱 안의 경로만 받는다 — 오픈 리다이렉트를 만들지 않는다 (`/auth/start`와 같은 규칙). */
-function safeNext(value: string | string[] | undefined): string {
-  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//")
-    ? value
-    : "/my";
-}
-
 export default async function OnboardingPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const next = safeNext(params.next);
+  // 오픈 리다이렉트를 만들지 않는다 — 앱 안의 경로만 받는다.
+  const next = isInAppPath(params.next) ? params.next : "/my";
 
   const claims = await getSessionClaims();
   if (claims === null) {
