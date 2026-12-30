@@ -41,6 +41,11 @@ function required(name: string): string {
   return value;
 }
 
+/**
+ * 앱의 공개 주소 — `APP_ORIGIN`. 끝 슬래시는 뗀다.
+ *
+ * `AUTH_APP_ORIGIN`은 같은 값의 옛 이름이다(deprecated) — `APP_ORIGIN`이 없을 때만 읽는다.
+ */
 export function appOrigin(): string {
   const value = process.env.APP_ORIGIN || process.env.AUTH_APP_ORIGIN || required("APP_ORIGIN");
   return value.replace(/\/+$/, "");
@@ -62,7 +67,7 @@ function callbackPath(): string {
   }
   if (!value.startsWith("/")) {
     throw new Error(
-      `AUTH_CALLBACK_PATH는 '/'로 시작하는 경로여야 한다 — origin은 AUTH_APP_ORIGIN이 말한다 (지금 ${value}).`,
+      `AUTH_CALLBACK_PATH는 '/'로 시작하는 경로여야 한다 — origin은 APP_ORIGIN이 말한다 (지금 ${value}).`,
     );
   }
   return value;
